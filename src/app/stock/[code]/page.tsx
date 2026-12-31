@@ -11,6 +11,7 @@ import PePanel from "@/components/stock/PePanel";
 import StockNotes from "@/components/stock/StockNotes";
 import StockStrategy from "@/components/stock/strategy/StockStrategy";
 import { ChipDropsView, ChipProfileView } from "@/components/stock/ChipProfile";
+import ChipVerdict from "@/components/stock/ChipVerdict";
 import InstFlow from "@/components/stock/InstFlow";
 import StockDividends from "@/components/stock/StockDividends";
 import { getDividends } from "@/lib/data/dividends";
@@ -21,6 +22,7 @@ import { getFactor } from "@/lib/strategy/factors";
 import { getForecastHistory, getForecasts } from "@/lib/ai/forecast";
 import { getNews, newsAgeMinutes } from "@/lib/data/news";
 import { getPeState } from "@/lib/data/peNotes";
+import { getChipState } from "@/lib/data/chipVerdict";
 import {
   epsYoy,
   getCompany,
@@ -63,6 +65,7 @@ export default async function StockPage({
     { key: "pe", label: "本益比" },
     { key: "dividends", label: "股利" },
     { key: "chips", label: "籌碼" },
+    { key: "verdict", label: "籌碼判定" },
     { key: "strategy", label: "買賣策略" },
     { key: "notes", label: "新聞與筆記" },
   ] as const;
@@ -75,6 +78,7 @@ export default async function StockPage({
   const priceInst = tab === "chips" ? getPriceInst(company.code, 250) : [];
   const chips = tab === "chips" ? analyzeStockChips(company.code) : null;
   const holding = isHolding(company.code);
+  const verdict = tab === "verdict" ? getChipState(company.code) : null;
   const pe = tab === "pe" ? getPeState(company.code) : null;
 
   // 新聞：先顯示已存的新聞；第一次打開或超過 3 小時，由畫面在背景抓最新的（不讓整頁等網路）
@@ -209,6 +213,14 @@ export default async function StockPage({
             initialTheses={listTheses(company.code)}
           />
         </div>
+      ) : verdict ? (
+        <ChipVerdict
+          key={company.code}
+          code={company.code}
+          initial={verdict.versions}
+          fileError={verdict.error}
+          latestDate={quote?.date ?? null}
+        />
       ) : tab === "chips" ? (
         <>
           {priceInst.length >= 2 && (

@@ -326,6 +326,44 @@ CREATE TABLE IF NOT EXISTS pe_note_versions (
 );
 CREATE INDEX IF NOT EXISTS idx_pe_note_code ON pe_note_versions(code, id);
 
+-- 籌碼判定用的官方資料（按「用 Gemini 判定」時抓需要的幾天；不是每天都有）
+CREATE TABLE IF NOT EXISTS chip_official (
+  code         TEXT NOT NULL,
+  date         TEXT NOT NULL,
+  margin       REAL,               -- 融資餘額（張）
+  margin_limit REAL,               -- 融資限額（張）
+  short        REAL,               -- 融券餘額（張）
+  sbl          REAL,               -- 借券賣出餘額（股）；不是總借券餘額
+  daytrade     REAL,               -- 當沖成交股數
+  foreign_pct  REAL,               -- 外資及陸資持股比率 %
+  PRIMARY KEY (code, date)
+);
+
+-- 集保股權分散（每週）
+CREATE TABLE IF NOT EXISTS chip_holders (
+  code         TEXT NOT NULL,
+  date         TEXT NOT NULL,
+  holders      REAL,               -- 總股東數
+  big_pct      REAL,               -- 持股 1,000 張以上占集保庫存 %
+  big_holders  REAL,               -- 持股 1,000 張以上人數
+  PRIMARY KEY (code, date)
+);
+
+-- 籌碼判定的版本：每次判定（手寫、Gemini、還原）都新增一筆，不覆蓋；畫面預設讀最新一筆
+CREATE TABLE IF NOT EXISTS chip_verdict_versions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  code        TEXT NOT NULL,
+  origin      TEXT NOT NULL,       -- manual 手寫 / gemini / restore 還原舊版
+  light       TEXT NOT NULL,       -- 整體燈號 red / yellow / green
+  note        TEXT NOT NULL,       -- JSON：{updated, light, title, summary, pros, cons, dimensions（四個維度的燈號、數字、解讀）}
+  price       REAL,                -- 存檔時的收盤價
+  price_date  TEXT,
+  warnings    TEXT,                -- JSON：需要人工核對的地方
+  llm_log_id  INTEGER,             -- 對應 llm_log.id
+  created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_chip_verdict_code ON chip_verdict_versions(code, id);
+
 CREATE TABLE IF NOT EXISTS crawl_log (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   kind        TEXT NOT NULL,      -- revenue / financials

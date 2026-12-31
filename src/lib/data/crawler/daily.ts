@@ -19,14 +19,14 @@ export interface InstRow {
   total_net: number | null; // 三大法人合計
 }
 
-type Json = Record<string, unknown>;
+export type Json = Record<string, unknown>;
 interface Table {
   fields: string[];
   data: unknown[][];
 }
 
-const ymd = (d: string) => d.replace(/-/g, ""); // 2026-10-16 → 20261016
-const slash = (d: string) => d.replace(/-/g, "/"); // → 2026/10/16
+export const ymd = (d: string) => d.replace(/-/g, ""); // 2026-10-16 → 20261016
+export const slash = (d: string) => d.replace(/-/g, "/"); // → 2026/10/16
 const rocSlash = (d: string) => {
   const [y, m, dd] = d.split("-");
   return `${Number(y) - 1911}/${m}/${dd}`; // → 115/10/16
@@ -53,15 +53,15 @@ function tablesOf(json: Json): Table[] {
   return out;
 }
 
-function findTable(json: Json, must: string[]): Table | null {
+export function findTable(json: Json, must: string[]): Table | null {
   return tablesOf(json).find((t) => must.every((m) => t.fields.some((f) => clean(f).includes(m)))) ?? null;
 }
 
-function col(fields: string[], pred: (f: string) => boolean): number {
+export function col(fields: string[], pred: (f: string) => boolean): number {
   return fields.map(clean).findIndex(pred);
 }
 
-const cell = (row: unknown[], i: number) => (i >= 0 ? String(row[i] ?? "") : "");
+export const cell = (row: unknown[], i: number) => (i >= 0 ? String(row[i] ?? "") : "");
 
 // ---------- 收盤行情 ----------
 

@@ -1,5 +1,6 @@
 import { fmtNum, fmtPct, trendClass } from "@/lib/format";
 import type { PeLadder, PeScenario, PeVersion } from "@/lib/data/peNotes";
+import { TextDiff } from "@/components/stock/NoteVersions";
 import { scenarioValues } from "@/components/stock/peFormat";
 
 type Pair<T> = { a?: T; b?: T };
@@ -18,17 +19,6 @@ function pair<T>(as: T[], bs: T[], same: (a: T, b: T) => boolean, fallback: (a: 
       }
     }
   return [...bs.map((b) => ({ a: match.get(b), b })), ...as.filter((a) => !used.has(a)).map((a) => ({ a }))];
-}
-
-/** 新版文字；有改過的話，上面用刪除線列出舊版 */
-function TextDiff({ a, b }: { a?: string; b?: string }) {
-  if ((a ?? "") === (b ?? "")) return <>{b || "—"}</>;
-  return (
-    <>
-      {a && <del className="pe-old">{a}</del>}
-      {b && <ins className="pe-new">{b}</ins>}
-    </>
-  );
 }
 
 function Tag({ p }: { p: Pair<unknown> }) {

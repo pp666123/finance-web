@@ -1151,3 +1151,59 @@ table.pe-table tr.pe-base td, table.pe-table tr.pe-now td { background: color-mi
 .pe-old, .pe-new { display: block; text-decoration: none; }
 .pe-old { color: var(--muted); text-decoration: line-through; opacity: 0.75; }
 .pe-new { color: var(--ink); }
+
+/* 個股 › 籌碼判定（紅黃綠燈；和股價漲跌的紅綠無關，所以另外定色並一律附文字） */
+.cvd-lamp { display: inline-flex; gap: 5px; padding: 5px 7px; border-radius: 999px; background: #1d2733; flex: none; }
+.cvd-lamp i { width: 13px; height: 13px; border-radius: 50%; background: #3b4754; }
+.cvd-lamp i.on.red, .cvd-dot.red { background: #ef4444; }
+.cvd-lamp i.on.yellow, .cvd-dot.yellow { background: #fbbf24; }
+.cvd-lamp i.on.green, .cvd-dot.green { background: #22c55e; }
+.cvd-lamp.large { flex-direction: column; gap: 10px; padding: 14px; border-radius: 40px; }
+.cvd-lamp.large i { width: 42px; height: 42px; }
+.cvd-count { margin-left: auto; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; color: var(--muted); }
+.cvd-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 5px; }
+.cvd-main { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; padding: 20px 22px; }
+.cvd-title { margin: 0; font-family: var(--serif); font-size: 30px; line-height: 1.3; font-weight: 700; }
+.cvd-title .cvd-tagline { font-size: 20px; font-weight: 600; }
+.cvd-title .pe-tag { font-family: var(--sans); font-size: 13px; font-weight: 500; vertical-align: middle; }
+.cvd-summary { margin: 6px 0 14px; font-size: 16px; }
+.cvd-pc { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; }
+.cvd-pc h3 { margin: 0 0 2px; font-size: 14px; }
+.cvd-pc ul { margin: 0; padding-left: 20px; font-size: 14px; color: var(--muted); }
+.cvd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.cvd-card { display: flex; flex-direction: column; padding: 16px 18px; }
+.cvd-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line-soft); }
+.cvd-head h3 { margin: 0; font-size: 16px; }
+.cvd-head .muted { font-size: 13px; }
+.cvd-result { display: flex; align-items: center; gap: 8px; font-size: 14px; white-space: nowrap; }
+.cvd-metrics { margin: 0; }
+.cvd-metrics > div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line-soft); }
+.cvd-metrics dt { color: var(--muted); font-size: 14px; white-space: nowrap; }
+.cvd-metrics dd { margin: 0; text-align: right; }
+.cvd-metrics small { display: block; font-size: 12.5px; color: var(--muted); }
+.cvd-date { margin-left: 6px; padding: 1px 5px; border-radius: 4px; background: var(--paper); font-size: 12px; }
+.cvd-reading { margin: 12px 0 0; font-size: 14px; line-height: 1.7; }
+.cvd-note { margin: 10px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--paper); font-size: 13px; }
+.cvd-note b { margin-right: 8px; }
+@media (max-width: 860px) { .cvd-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) {
+  .cvd-main { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .cvd-lamp.large { flex-direction: row; justify-self: start; }
+  .cvd-lamp.large i { width: 30px; height: 30px; }
+  .cvd-pc { grid-template-columns: minmax(0, 1fr); }
+  .cvd-title { font-size: 26px; }
+  .cvd-count { margin-left: 0; }
+}
+.cvd-cmp .cvd-result { display: inline-flex; }
+tr.cvd-sep td { font-weight: 700; background: var(--paper); }
+.cvd-levels { margin: 14px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.cvd-levels > div { border: 1px solid var(--line-soft); border-radius: 8px; padding: 10px 12px; }
+.cvd-levels dt { font-size: 13px; color: var(--muted); }
+.cvd-levels dd { margin: 2px 0 0; }
+.cvd-levels small { display: block; font-size: 12.5px; color: var(--muted); }
+.cvd-rules { list-style: none; margin: 0; padding: 0; }
+.cvd-rules li { display: grid; grid-template-columns: 11em minmax(0, 1fr); gap: 12px; padding: 10px 12px; border-top: 1px solid var(--line-soft); font-size: 14px; }
+.cvd-rules li.on { background: var(--paper); }
+.cvd-rules li.on span { font-weight: 700; }
+.cvd-rules p { margin: 0; }
+@media (max-width: 640px) { .cvd-rules li { grid-template-columns: minmax(0, 1fr); gap: 4px; } }
