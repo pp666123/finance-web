@@ -310,6 +310,22 @@ CREATE TABLE IF NOT EXISTS dividends (
 );
 CREATE INDEX IF NOT EXISTS idx_dividends_date ON dividends(ex_date);
 
+-- 本益比筆記的版本：每次更新（手寫、Gemini、還原）都新增一筆，不覆蓋；畫面預設讀最新一筆
+CREATE TABLE IF NOT EXISTS pe_note_versions (
+  id          INTEGER PRIMARY KEY AUTOINCREMENT,
+  code        TEXT NOT NULL,
+  origin      TEXT NOT NULL,       -- manual 手寫 / gemini / restore 還原舊版
+  note        TEXT NOT NULL,       -- JSON：{updated, scenarios（EPS 情境）, ladder（本益比位階）}
+  price       REAL,                -- 存檔時的收盤價
+  price_date  TEXT,
+  ttm_eps     REAL,                -- 存檔時的近四季 EPS
+  links       TEXT,                -- JSON：[{title, uri}]
+  warnings    TEXT,                -- JSON：需要人工核對的地方
+  llm_log_id  INTEGER,             -- 對應 llm_log.id
+  created_at  TEXT NOT NULL DEFAULT (datetime('now','localtime'))
+);
+CREATE INDEX IF NOT EXISTS idx_pe_note_code ON pe_note_versions(code, id);
+
 CREATE TABLE IF NOT EXISTS crawl_log (
   id          INTEGER PRIMARY KEY AUTOINCREMENT,
   kind        TEXT NOT NULL,      -- revenue / financials

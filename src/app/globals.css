@@ -1132,3 +1132,22 @@ table.bm-table td { font-size: 13px; }
 .dv-open { color: var(--alert-mid); }
 .dv-up td { background: color-mix(in srgb, var(--rev) 6%, transparent); }
 .dv-tag { font-size: 12px; font-weight: 600; color: var(--rev); }
+
+/* 個股 › 本益比 */
+table.pe-table th:first-child, table.pe-table td:first-child { padding-left: 18px; }
+table.pe-table td.pe-text { white-space: normal; min-width: 240px; color: var(--muted); }
+table.pe-table tr.pe-outdated td { color: var(--muted); }
+table.pe-table tr.pe-base td.num, table.pe-table tr.pe-now td.num { font-weight: 700; }
+table.pe-table tr.pe-base td, table.pe-table tr.pe-now td { background: color-mix(in srgb, var(--rev) 8%, transparent); }
+.pe-tag { margin-left: 8px; padding: 1px 6px; border-radius: 4px; font-size: 12px; background: var(--paper); color: var(--muted); }
+.pe-base .pe-tag { background: var(--rev); color: var(--surface); }
+.pe-intro { margin: 0; padding: 12px 18px 4px; font-size: 14px; color: var(--muted); }
+.pe-src { display: block; font-size: 12px; margin-top: 2px; }
+.pe-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 20px; padding: 12px 18px; font-size: 14px; color: var(--muted); }
+.pe-bar label { display: flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; }
+.pe-bar select { font: inherit; font-size: 13px; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 5px 8px; min-width: 0; max-width: 100%; }
+.notice.pe-notice { margin: 12px 18px; }
+.pe-notice ul { margin: 4px 0 0; padding-left: 20px; }
+.pe-old, .pe-new { display: block; text-decoration: none; }
+.pe-old { color: var(--muted); text-decoration: line-through; opacity: 0.75; }
+.pe-new { color: var(--ink); }

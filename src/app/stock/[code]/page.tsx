@@ -7,6 +7,7 @@ import { HoldingToggle } from "@/components/watchlist/Holdings";
 import { isHolding } from "@/lib/data/portfolio";
 import IndicatorsView from "@/components/stock/IndicatorsView";
 import NewsPanel from "@/components/stock/NewsPanel";
+import PePanel from "@/components/stock/PePanel";
 import StockNotes from "@/components/stock/StockNotes";
 import StockStrategy from "@/components/stock/strategy/StockStrategy";
 import { ChipDropsView, ChipProfileView } from "@/components/stock/ChipProfile";
@@ -19,6 +20,7 @@ import { listTheses } from "@/lib/ai/theses";
 import { getFactor } from "@/lib/strategy/factors";
 import { getForecastHistory, getForecasts } from "@/lib/ai/forecast";
 import { getNews, newsAgeMinutes } from "@/lib/data/news";
+import { getPeState } from "@/lib/data/peNotes";
 import {
   epsYoy,
   getCompany,
@@ -58,6 +60,7 @@ export default async function StockPage({
   const TABS = [
     { key: "data", label: "財報" },
     { key: "value", label: "估值" },
+    { key: "pe", label: "本益比" },
     { key: "dividends", label: "股利" },
     { key: "chips", label: "籌碼" },
     { key: "strategy", label: "買賣策略" },
@@ -72,6 +75,7 @@ export default async function StockPage({
   const priceInst = tab === "chips" ? getPriceInst(company.code, 250) : [];
   const chips = tab === "chips" ? analyzeStockChips(company.code) : null;
   const holding = isHolding(company.code);
+  const pe = tab === "pe" ? getPeState(company.code) : null;
 
   // 新聞：先顯示已存的新聞；第一次打開或超過 3 小時，由畫面在背景抓最新的（不讓整頁等網路）
   const newsAge = tab === "notes" ? newsAgeMinutes(company.code) : null;
@@ -181,6 +185,15 @@ export default async function StockPage({
             initialHistory={getForecastHistory(company.code)}
           />
         </>
+      ) : pe ? (
+        <PePanel
+          key={company.code}
+          code={company.code}
+          initial={pe.versions}
+          fileError={pe.error}
+          price={quote?.close ?? null}
+          ttmEps={ttmEps}
+        />
       ) : tab === "dividends" ? (
         <StockDividends code={company.code} initial={getDividends(company.code)} />
       ) : tab === "strategy" ? (
