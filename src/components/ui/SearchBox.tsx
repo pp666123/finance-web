@@ -1,8 +1,8 @@
 "use client";
 
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
-import { startNav } from "@/lib/ui/navProgress";
+import { useEffect, useId, useRef, useState, useTransition } from "react";
+import { useReportNav } from "@/lib/ui/navProgress";
 
 interface Hit {
   code: string;
@@ -19,6 +19,8 @@ export function TopSearch() {
 
 export default function SearchBox({ large = false, autoFocus = false }: { large?: boolean; autoFocus?: boolean }) {
   const router = useRouter();
+  const [navigating, startNavigate] = useTransition();
+  useReportNav(navigating);
   const [q, setQ] = useState("");
   const [hits, setHits] = useState<Hit[]>([]);
   const [open, setOpen] = useState(false);
@@ -69,8 +71,7 @@ export default function SearchBox({ large = false, autoFocus = false }: { large?
   const go = (code: string) => {
     setOpen(false);
     setQ("");
-    if (location.pathname !== `/stock/${code}`) startNav();
-    router.push(`/stock/${code}`);
+    startNavigate(() => router.push(`/stock/${code}`));
   };
 
   const onKey = (e: React.KeyboardEvent<HTMLInputElement>) => {

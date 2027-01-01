@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import type { BottomScope, NotifyKind, NotifyTypes } from "@/lib/notify/settings";
 import type { MarketBottomStats } from "@/lib/signals/bottom";

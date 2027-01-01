@@ -397,13 +397,16 @@ export interface EpsRankRow {
   diff: number;
 }
 
-export function latestFinPeriod(): { year: number; quarter: number } | undefined {
-  return getDb()
+/** 可以看排行的季度（新到舊）；prev = 去年同季也有資料，可以算年增 */
+export function finPeriods(): { year: number; quarter: number; n: number; prev: boolean }[] {
+  const rows = getDb()
     .prepare(
-      `SELECT year, quarter FROM financials GROUP BY year, quarter
-       HAVING COUNT(*) >= 200 ORDER BY year DESC, quarter DESC LIMIT 1`,
+      `SELECT year, quarter, COUNT(*) AS n FROM financials GROUP BY year, quarter
+       HAVING COUNT(*) >= 200 ORDER BY year DESC, quarter DESC`,
     )
-    .get() as { year: number; quarter: number } | undefined;
+    .all() as { year: number; quarter: number; n: number }[];
+  const have = new Set(rows.map((r) => r.year * 4 + r.quarter));
+  return rows.map((r) => ({ ...r, prev: have.has((r.year - 1) * 4 + r.quarter) }));
 }
 
 /** 今年累計 EPS vs 去年同期累計 EPS，依差異排序 */
@@ -472,14 +475,15 @@ export interface RankRow {
   cum_yoy: number | null;
 }
 
-export function latestRevenuePeriod(): { year: number; month: number } | undefined {
-  // 取「有足夠多公司公布」的最新月份，避免月初只有少數公司時排行失真
+/** 可以看排行的月份（新到舊），n = 已公布的家數 */
+export function revenuePeriods(): { year: number; month: number; n: number }[] {
+  // 取「有足夠多公司公布」的月份，避免月初只有少數公司時排行失真
   return getDb()
     .prepare(
-      `SELECT year, month FROM monthly_revenue GROUP BY year, month
-       HAVING COUNT(*) >= 200 ORDER BY year DESC, month DESC LIMIT 1`,
+      `SELECT year, month, COUNT(*) AS n FROM monthly_revenue GROUP BY year, month
+       HAVING COUNT(*) >= 200 ORDER BY year DESC, month DESC`,
     )
-    .get() as { year: number; month: number } | undefined;
+    .all() as { year: number; month: number; n: number }[];
 }
 
 export type RankSort = "yoy" | "revenue" | "cum_yoy";

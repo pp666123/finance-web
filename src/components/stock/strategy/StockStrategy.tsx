@@ -5,7 +5,7 @@
  *   資料：POST /api/stock-strategy（規則清單與回測）、/api/stock-plan（存設定並重算）、/api/plan-search（最佳組合搜尋）
  *   這檔在自選股裡時，每天收盤後會用這裡選的規則檢查買點與賣點並通知（設定頁可以關掉）。
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { RankedRule, SellOptimization } from "@/lib/signals/sellRules";
 import type { BuyOptimization, RankedBuy } from "@/lib/signals/buyRules";

@@ -39,6 +39,9 @@ export default async function ScreenerPage({ searchParams }: { searchParams: Pro
               score_momentum: r.score_momentum,
               score_chips: r.score_chips,
               rank_in_industry: r.rank_in_industry,
+              rank_in_market: r.rank_in_market,
+              profit_falling: r.profit_falling,
+              falling_note: r.falling_note,
             }))}
           />
         </section>

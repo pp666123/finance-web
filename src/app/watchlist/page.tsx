@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import PageHeader from "@/components/ui/PageHeader";
 import Info from "@/components/ui/Info";
 import WatchList from "@/components/watchlist/WatchList";

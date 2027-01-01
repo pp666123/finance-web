@@ -212,6 +212,7 @@ ${dataCoverage()}
 因子表 factors（已算好的資料表，查詢最快，「綜合」「各方面」「同業前段」「跟同業比」的問題優先用它）：
 - 每家公司一列。原始因子欄位 + pr_<因子>（同產業百分位 0–100，越高越好，已處理「越低越好」的因子如本益比）。
 - score_value / score_growth / score_quality / score_momentum / score_chips：價值、成長、品質、動能、籌碼五類分數（0–100）。
+- profit_falling：1 = 獲利從高點回落（單季 EPS 比近期高點低 30% 以上且本業轉弱），falling_note 是說明文字。
 - score_total：五類平均（至少 3 類有資料才有值）；rank_in_industry、rank_in_market：綜合分數名次；peer_count：同產業家數。
 - 同業少於 5 家時，百分位改用全市場排名。
 - 因子清單：

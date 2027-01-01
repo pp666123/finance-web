@@ -1,38 +1,41 @@
 import { NextResponse } from "next/server";
-import { updateLatest, updateQuotes } from "@/lib/data/crawler";
-import { crawlDividends } from "@/lib/data/crawler/dividends";
+import { backfillSteps, type CrawlKind, KIND_LABEL, KINDS, latestSteps } from "@/lib/data/crawlPlans";
+import { cancelJob, getJob, getJobHistory, startJob } from "@/lib/data/jobs";
 
 export const dynamic = "force-dynamic";
-export const maxDuration = 300;
 
-let running = false;
+const state = () => ({ job: getJob(), history: getJobHistory() });
 
-/** POST /api/crawl  body: { kind: "revenue" | "financials" | "quotes" | "dividends" } — 更新最新一期（股利：今年與去年的除權息＋預告） */
+/** GET /api/crawl → 目前的更新進度與最近紀錄 */
+export function GET() {
+  return NextResponse.json(state());
+}
+
+/**
+ * POST /api/crawl → 在背景開始更新，馬上回傳進度
+ *   { kind }                        更新最新一期（quotes / revenue / financials / dividends）
+ *   { kind, from, to, force? }      補抓一段期間
+ */
 export async function POST(req: Request) {
-  const { kind } = (await req.json().catch(() => ({}))) as { kind?: string };
-  if (kind !== "revenue" && kind !== "financials" && kind !== "quotes" && kind !== "dividends") {
-    return NextResponse.json({ error: "kind 必須是 revenue、financials、quotes 或 dividends" }, { status: 400 });
-  }
-  if (running) {
-    return NextResponse.json({ error: "已有更新在進行中，請等它完成" }, { status: 409 });
-  }
-  running = true;
-  const logs: string[] = [];
+  const b = (await req.json().catch(() => ({}))) as { kind?: string; from?: string; to?: string; force?: boolean };
+  if (!KINDS.includes(b.kind as CrawlKind)) return NextResponse.json({ error: `kind 必須是 ${KINDS.join("、")}` }, { status: 400 });
+  const kind = b.kind as CrawlKind;
   try {
-    const log = (m: string) => {
-      logs.push(m);
-      console.log(m);
-    };
-    const y = new Date().getFullYear();
-    const total =
-      kind === "quotes" ? await updateQuotes(log) : kind === "dividends" ? await crawlDividends([y - 1, y], log) : await updateLatest(kind, log);
-    return NextResponse.json({ total, logs });
+    if (b.from || b.to) {
+      const from = String(b.from ?? "");
+      const to = String(b.to ?? "");
+      startJob(`補抓${KIND_LABEL[kind]} ${from} ～ ${to}`, backfillSteps(kind, from, to, !!b.force));
+    } else {
+      startJob(`更新最新${KIND_LABEL[kind]}`, latestSteps([kind]));
+    }
+    return NextResponse.json(state());
   } catch (err) {
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : String(err), logs },
-      { status: 500 },
-    );
-  } finally {
-    running = false;
+    return NextResponse.json({ ...state(), error: err instanceof Error ? err.message : String(err) }, { status: 400 });
   }
+}
+
+/** DELETE /api/crawl → 取消；正在抓的那一步做完才停 */
+export function DELETE() {
+  cancelJob();
+  return NextResponse.json(state());
 }

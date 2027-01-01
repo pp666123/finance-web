@@ -138,7 +138,7 @@ export function saveInstitutional(rows: InstRow[]): number {
 }
 
 export function logCrawl(
-  kind: "revenue" | "financials" | "quotes" | "prices" | "insti" | "margin" | "sbl" | "daytrade" | "qfii",
+  kind: "revenue" | "financials" | "quotes" | "prices" | "insti" | "margin" | "sbl" | "daytrade" | "qfii" | "statements",
   market: Market,
   period: string,
   status: "ok" | "empty" | "error",

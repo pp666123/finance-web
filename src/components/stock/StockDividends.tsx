@@ -4,7 +4,7 @@
  * 個股 › 股利：配股配息紀錄、填息天數、殖利率、配息頻率、下次除權息
  * 上市的權／權息要另外查詳細資料才知道現金和配股各多少：畫面出來後在背景補查（/api/dividends）。
  */
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useEffect, useState } from "react";
 import type { DividendEvent, DividendInfo } from "@/lib/data/dividends";
 import Info from "@/components/ui/Info";

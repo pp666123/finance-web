@@ -1,71 +1,46 @@
 "use client";
 
 import { usePathname, useSearchParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
-import { doneNav, startNav, subscribeNav } from "@/lib/ui/navProgress";
+import { useEffect, useRef } from "react";
+import { markPop, setNav, useNavPending } from "@/lib/ui/navProgress";
 
-/** 頁面最上方的換頁進度條：點連結、搜尋跳頁時出現，新頁面出來就消失 */
+const POP = "history";
+
+/**
+ * 頁面最上方的換頁進度條：真的在換頁才出現，換完就消失。
+ * 瀏覽器不會告訴我們換頁完成了百分之幾，所以用來回移動表示「進行中」，不顯示假的進度。
+ */
 export default function NavProgress() {
   const pathname = usePathname();
   const search = useSearchParams();
-  const [state, setState] = useState<"idle" | "loading" | "done">("idle");
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useNavPending();
 
-  useEffect(
-    () =>
-      subscribeNav((on) => {
-        if (timer.current) clearTimeout(timer.current);
-        if (on) {
-          setState("loading");
-          // 保險：太久沒換頁（例如連到同一頁）就自己收掉
-          timer.current = setTimeout(doneNav, 20000);
-        } else {
-          setState("done");
-          timer.current = setTimeout(() => setState("idle"), 350);
-        }
-      }),
-    [],
-  );
-
-  // 網址變了 = 新頁面已經出來
+  // 上一頁／下一頁不經過連結：網址已經變了、畫面還沒跟上，就是還在換頁
   const url = `${pathname}?${search?.toString() ?? ""}`;
+  const rendered = useRef(url); // 畫面上目前是哪一頁
   useEffect(() => {
-    doneNav();
+    rendered.current = url;
+    setNav(POP, false);
   }, [url]);
-
-  // 點站內連結就開始
   useEffect(() => {
-    const onClick = (e: MouseEvent) => {
-      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element | null)?.closest?.("a");
-      if (!a || (a.target && a.target !== "_self") || a.hasAttribute("download")) return;
-      const href = a.getAttribute("href");
-      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
-      const to = new URL(a.href, location.href);
-      if (to.origin !== location.origin) return;
-      if (to.pathname === location.pathname && to.search === location.search) return; // 同一頁（含 #錨點）
-      startNav();
+    const onPop = () => {
+      markPop();
+      const target = `${location.pathname}?${new URLSearchParams(location.search).toString()}`;
+      // 有快取時，輪到這裡畫面通常已經換好，就不會出現進度條
+      setNav(POP, target !== rendered.current);
     };
-    const onPop = () => startNav();
-    // capture：在 next/link 呼叫 preventDefault 之前先看到點擊
-    document.addEventListener("click", onClick, true);
     window.addEventListener("popstate", onPop);
-    return () => {
-      document.removeEventListener("click", onClick, true);
-      window.removeEventListener("popstate", onPop);
-    };
+    return () => window.removeEventListener("popstate", onPop);
   }, []);
 
   // 換頁中把目前頁面調淡（CSS 有 0.25 秒延遲，很快的換頁不會閃）
   useEffect(() => {
-    const el = document.documentElement;
-    if (state === "loading") el.setAttribute("data-nav-loading", "");
-    else el.removeAttribute("data-nav-loading");
-  }, [state]);
+    document.documentElement.toggleAttribute("data-nav-loading", pending);
+  }, [pending]);
 
-  if (state === "idle") return null;
+  if (!pending) return null;
   return (
-    <div className={`nav-progress ${state}`} role="progressbar" aria-label="頁面載入中" aria-busy={state === "loading"}>
+    <div className="nav-progress" role="progressbar" aria-label="頁面載入中" aria-busy>
       <span />
     </div>
   );

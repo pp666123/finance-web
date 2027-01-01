@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import type { SignalRow } from "@/lib/notify/signals";
 import type { StockHealth } from "@/lib/signals/financeAlerts";
 

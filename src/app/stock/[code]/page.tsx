@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { notFound } from "next/navigation";
 import { EpsChart, EpsCompareChart, MarginChart, PriceInstChart, RevenueChart } from "@/components/charts/Charts";
 import { fmtNum, fmtPct, fmtYi, MARKET_NAME, toYi, trendClass } from "@/lib/format";
@@ -8,6 +8,7 @@ import { isHolding } from "@/lib/data/portfolio";
 import IndicatorsView from "@/components/stock/IndicatorsView";
 import NewsPanel from "@/components/stock/NewsPanel";
 import PePanel from "@/components/stock/PePanel";
+import StatementPanel from "@/components/stock/StatementPanel";
 import StockNotes from "@/components/stock/StockNotes";
 import StockStrategy from "@/components/stock/strategy/StockStrategy";
 import { ChipDropsView, ChipProfileView } from "@/components/stock/ChipProfile";
@@ -21,6 +22,7 @@ import { listTheses } from "@/lib/ai/theses";
 import { getFactor } from "@/lib/strategy/factors";
 import { getForecastHistory, getForecasts } from "@/lib/ai/forecast";
 import { getNews, newsAgeMinutes } from "@/lib/data/news";
+import { getStatements } from "@/lib/data/statements";
 import { getPeState } from "@/lib/data/peNotes";
 import { getChipState } from "@/lib/data/chipVerdict";
 import {
@@ -431,6 +433,8 @@ export default async function StockPage({
           )}
         </section>
       </div>
+
+      {quarters.length > 0 && <StatementPanel key={company.code} code={company.code} initial={getStatements(company.code, quote?.close ?? null)} />}
 
       {quarters.length > 0 && (
         <section className="panel section" aria-labelledby="q-h">

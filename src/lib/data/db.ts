@@ -339,6 +339,41 @@ CREATE TABLE IF NOT EXISTS chip_official (
   PRIMARY KEY (code, date)
 );
 
+-- 現金流量表與資產負債表（千元）。cfo、cfi、cff、capex、depreciation 是年初至該季的累計值，其餘是季底餘額。
+-- 現金流與資產負債總額是全市場彙總；存貨、應收、應付、資本支出只有打開過個股頁的公司才有
+CREATE TABLE IF NOT EXISTS fin_statement (
+  code           TEXT NOT NULL,
+  year           INTEGER NOT NULL,
+  quarter        INTEGER NOT NULL,
+  cfo            REAL,             -- 營業活動淨現金流（累計）
+  cfi            REAL,             -- 投資活動淨現金流（累計）
+  cff            REAL,             -- 籌資活動淨現金流（累計）
+  capex          REAL,             -- 取得不動產、廠房及設備（累計，負數 = 支出）
+  depreciation   REAL,             -- 折舊費用（累計）
+  cash           REAL,             -- 現金及約當現金
+  current_assets REAL,
+  assets         REAL,
+  current_liab   REAL,
+  liab           REAL,
+  equity         REAL,
+  equity_parent  REAL,             -- 歸屬母公司業主權益
+  bvps           REAL,             -- 每股參考淨值（元）
+  receivables    REAL,             -- 應收票據＋應收帳款（含關係人）
+  inventory      REAL,
+  prepaid        REAL,
+  payables       REAL,             -- 應付票據＋應付帳款（含關係人）
+  PRIMARY KEY (code, year, quarter)
+);
+-- 哪些公司的哪一季已經抓過明細（rows = 0 代表這家沒有這種格式，例如金融業）
+CREATE TABLE IF NOT EXISTS fin_detail_log (
+  code       TEXT NOT NULL,
+  year       INTEGER NOT NULL,
+  quarter    INTEGER NOT NULL,
+  rows       INTEGER NOT NULL,
+  fetched_at TEXT NOT NULL DEFAULT (datetime('now','localtime')),
+  PRIMARY KEY (code, year, quarter)
+);
+
 -- 集保股權分散（每週）
 CREATE TABLE IF NOT EXISTS chip_holders (
   code         TEXT NOT NULL,

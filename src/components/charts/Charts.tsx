@@ -16,6 +16,7 @@ import {
   Tooltip,
   XAxis,
   YAxis,
+  usePlotArea,
 } from "recharts";
 
 const axis = { fontSize: 12, fill: "var(--muted)" };
@@ -171,6 +172,22 @@ export interface PriceInstDatum {
   total: number | null; // 三大法人買賣超（張）
 }
 
+/** 滑鼠指到的收盤價：圓點、橫跨整張圖的水平虛線，左邊座標軸標出價格 */
+function PriceCrosshair({ cx, cy, value }: { cx?: number; cy?: number; value?: unknown }) {
+  const area = usePlotArea();
+  if (cx == null || cy == null || !area || typeof value !== "number") return null;
+  return (
+    <g pointerEvents="none">
+      <line x1={area.x} x2={area.x + area.width} y1={cy} y2={cy} stroke="var(--ink)" strokeOpacity={0.6} strokeWidth={1} strokeDasharray="4 4" />
+      <rect x={area.x - 54} y={cy - 9} width={52} height={18} rx={3} fill="var(--ink)" />
+      <text x={area.x - 28} y={cy + 4} textAnchor="middle" fontSize={11} fill="var(--surface)">
+        {n2(value, value >= 1000 ? 0 : value >= 100 ? 1 : 2)}
+      </text>
+      <circle cx={cx} cy={cy} r={4} fill="var(--ink)" stroke="var(--surface)" strokeWidth={1.5} />
+    </g>
+  );
+}
+
 /** 收盤價走勢（線）＋ 三大法人買賣超（柱，紅買綠賣） */
 export interface ChipMark {
   date: string;
@@ -256,7 +273,8 @@ const PriceInstChartImpl = memo(function PriceInstChart({
         {hasInst && (
           <Line yAxisId="i" dataKey="total" stroke="none" dot={false} activeDot={false} isAnimationActive={false} legendType="none" />
         )}
-        <Line yAxisId="p" dataKey="close" stroke="var(--ink)" strokeWidth={1.5} dot={false} activeDot={{ r: 3 }} connectNulls type="linear" isAnimationActive={false} />
+        <Line yAxisId="p" dataKey="close" stroke="var(--ink)" strokeWidth={1.5} dot={false}
+          activeDot={(p: { cx?: number; cy?: number; value?: unknown }) => <PriceCrosshair cx={p.cx} cy={p.cy} value={p.value} />} connectNulls type="linear" isAnimationActive={false} />
         {shown.map((m) =>
             m.kind === "bottom" ? (
               // 落底訊號：價格下方的綠色菱形
@@ -646,6 +664,43 @@ const InstFlowChartImpl = memo(function InstFlowChart({ data, mode }: { data: In
   );
 });
 
+/** 營業現金流、自由現金流（柱）和稅後淨利（線），同一個單位：億元 */
+function CashFlowChartImpl({ data, hasFcf }: { data: { label: string; cfo: number | null; fcf: number | null; net: number | null }[]; hasFcf: boolean }) {
+  const NAME: Record<string, string> = { cfo: "營業現金流", fcf: "自由現金流", net: "稅後淨利" };
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <ComposedChart data={data} margin={{ top: 12, right: 8, bottom: 0, left: 8 }} barGap={2}>
+        <CartesianGrid vertical={false} stroke="var(--line-soft)" />
+        <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={{ stroke: "var(--line)" }} minTickGap={8} />
+        <YAxis tick={axis} tickLine={false} axisLine={false} width={52} tickFormatter={(v: number) => n2(v, Math.abs(v) < 10 && v !== 0 ? 1 : 0)} />
+        <ReferenceLine y={0} stroke="var(--muted)" strokeOpacity={0.6} />
+        <Tooltip {...tooltipStyle} formatter={(v, name) => [`${n2(v)} 億`, NAME[String(name)] ?? name]} />
+        <Bar dataKey="cfo" fill="var(--rev)" radius={[2, 2, 0, 0]} maxBarSize={20} isAnimationActive={false} />
+        {hasFcf && <Bar dataKey="fcf" fill="var(--eps)" radius={[2, 2, 0, 0]} maxBarSize={20} isAnimationActive={false} />}
+        <Line dataKey="net" stroke="var(--ink)" strokeWidth={2} dot={{ r: 3, fill: "var(--ink)", stroke: "var(--surface)", strokeWidth: 1.5 }} type="linear" connectNulls isAnimationActive={false} />
+      </ComposedChart>
+    </ResponsiveContainer>
+  );
+}
+
+/** 存貨、應收、應付天數 */
+function TurnoverChartImpl({ data }: { data: { label: string; dio: number | null; dso: number | null; dpo: number | null }[] }) {
+  const LINES = [["dio", "存貨", "var(--rev)"], ["dso", "應收", "var(--eps)"], ["dpo", "應付", "var(--margin)"]] as const;
+  return (
+    <ResponsiveContainer width="100%" height="100%">
+      <LineChart data={data} margin={{ top: 12, right: 16, bottom: 0, left: 8 }}>
+        <CartesianGrid vertical={false} stroke="var(--line-soft)" />
+        <XAxis dataKey="label" tick={axis} tickLine={false} axisLine={{ stroke: "var(--line)" }} minTickGap={8} />
+        <YAxis tick={axis} tickLine={false} axisLine={false} width={44} />
+        <Tooltip {...tooltipStyle} cursor={{ stroke: "var(--line)" }} formatter={(v, name) => [`${n2(v, 0)} 天`, `${LINES.find((l) => l[0] === name)?.[1] ?? name}天數`]} />
+        {LINES.map(([k, , c]) => (
+          <Line key={k} dataKey={k} stroke={c} strokeWidth={2} dot={{ r: 3, fill: c, stroke: "var(--surface)", strokeWidth: 1.5 }} activeDot={{ r: 5 }} type="linear" connectNulls isAnimationActive={false} />
+        ))}
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
 // ---------- 圖表延後掛載 ----------
 // 圖表（recharts）是頁面上最花時間的部分。先把頁面文字、表格畫出來，
 // 圖表等捲到附近（前後 300px）才真的畫；畫面一開就看得到的圖也會晚一拍才畫，讓頁面先能操作。
@@ -700,3 +755,5 @@ export const PriceInstChart = lazyChart(PriceInstChartImpl);
 export const EquityChart = lazyChart(EquityChartImpl);
 export const StrategyEquityChart = lazyChart(StrategyEquityChartImpl);
 export const InstFlowChart = lazyChart(InstFlowChartImpl);
+export const CashFlowChart = lazyChart(CashFlowChartImpl);
+export const TurnoverChart = lazyChart(TurnoverChartImpl);

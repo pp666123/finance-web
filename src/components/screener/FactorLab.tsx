@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useEffect, useMemo, useState } from "react";
 import type { BacktestResult, FieldDef, Op, Pick, SavedStrategy, Strategy } from "@/lib/strategy/factorBacktest";
 import { fmtNum, fmtPct, trendClass } from "@/lib/format";

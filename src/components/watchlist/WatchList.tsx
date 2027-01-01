@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import type { Alert, StockHealth } from "@/lib/signals/financeAlerts";
 import type { SignalRow } from "@/lib/notify/signals";
@@ -42,14 +42,15 @@ function AlertItem({ a }: { a: Alert }) {
   );
 }
 
-function Row({ s, sigs, defaultOpen }: { s: StockHealth; sigs: SignalRow[]; defaultOpen: boolean }) {
+/** 一檔一列，預設收起來，點一下才展開明細 */
+function Row({ s, sigs }: { s: StockHealth; sigs: SignalRow[] }) {
   // 每種訊號只顯示最近一次
   const latest = (["buy", "sell", "bottom"] as const).map((k) => sigs.find((x) => x.kind === k)).filter((x): x is SignalRow => !!x);
   const main = s.alerts.filter((a) => a.severity !== "info");
   const shown = main.slice(0, 2);
   const more = main.length - shown.length;
   return (
-    <details className={`ab-row lvl-edge-${s.level}`} open={defaultOpen}>
+    <details className={`ab-row lvl-edge-${s.level}`}>
       <summary>
         <span className="ab-name">
           <span className="ab-stock">{s.name}</span>
@@ -162,10 +163,7 @@ export default function WatchList({
   const [filter, setFilter] = useState<Filter>("all");
   const byCode = new Map<string, SignalRow[]>();
   for (const x of signals) byCode.set(x.code, [...(byCode.get(x.code) ?? []), x]);
-  const withSig = (s: StockHealth) => (byCode.get(s.code)?.length ?? 0) > 0;
   const shown = stocks.filter((s) => filter === "all" || (filter === "ok" ? !isAttention(s) : s.level === filter));
-  // 檔數不多、或有警示／有訊號的直接展開
-  const autoOpen = stocks.length <= 3;
 
   const tabs: { key: Filter; label: string; n: number }[] = [
     { key: "all", label: "全部", n: counts.total },
@@ -197,7 +195,7 @@ export default function WatchList({
       )}
       <div className="ab-list">
         {shown.map((s) => (
-          <Row key={s.code} s={s} sigs={byCode.get(s.code) ?? []} defaultOpen={autoOpen || (shown.length <= 6 && s === shown[0] && (isAttention(s) || withSig(s)))} />
+          <Row key={s.code} s={s} sigs={byCode.get(s.code) ?? []} />
         ))}
       </div>
     </section>

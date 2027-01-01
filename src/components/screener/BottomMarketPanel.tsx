@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/ui/Link";
 import { useState } from "react";
 import type { BottomListItem, MarketBottomStats } from "@/lib/signals/bottom";
 import Info from "@/components/ui/Info";
